@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RSVP Button Test</title>
+</head>
+<body>
+  <h1>Test events</h1>
+  <div id="events"></div>
+
+  <script src="rsvp.js"></script>
+  <script>
+    localStorage.setItem("userId", "test-user");
+
+    const fakeEvents = [
+      { id: "event1", title: "JavaScript Workshop" },
+      { id: "event2", title: "Python Meetup" },
+    ];
+
+    const container = document.getElementById("events");
+    fakeEvents.forEach((event) => {
+      const card = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = event.title;
+      card.append(title, createRSVPButton(event.id));
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>
