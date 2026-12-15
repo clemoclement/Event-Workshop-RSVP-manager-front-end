@@ -41,7 +41,7 @@ export default function Register() {
       if (role === "organizer") {
         navigate("/organizer-dashboard");
       } else {
-        navigate("/");
+        navigate("/attendee-dashboard");
       }
     } catch (err) {
       console.log(err.code, err.message);
