@@ -30,7 +30,7 @@ export default function Login() {
       if (userRole === "organizer") {
         navigate("/organizer-dashboard");
       } else {
-        navigate("/");
+        navigate("/attendee-dashboard");
       }
     } catch (err) {
       console.log(err.code, err.message);
