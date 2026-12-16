@@ -1,7 +1,7 @@
 
 import EventDetail from './EventDetail'
 
-function EventList({ events = [] }) {
+function EventList({ events = [], onUpdate, onDelete }) {
   if (events.length === 0) {
     return (
       <div className="text-center py-10">
@@ -18,6 +18,8 @@ function EventList({ events = [] }) {
         <EventDetail
           key={event.id}
           event={event}
+          onUpdate={onUpdate}
+          onDelete={onDelete}
         />
       ))}
     </div>

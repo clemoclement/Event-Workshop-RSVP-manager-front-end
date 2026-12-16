@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 
-function EventForm() {
+function EventForm({ onEventCreated }) {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -24,7 +24,30 @@ function EventForm() {
 
   function handleSubmit(event) {
     event.preventDefault()
-    console.log('Event details:', formData)
+
+    if (formData.endTime <= formData.startTime) {
+      alert('End time must be later than start time.')
+      return
+    }
+
+    const newEvent = {
+      ...formData,
+      id: Date.now(),
+      capacity: Number(formData.capacity),
+    }
+
+    onEventCreated(newEvent)
+
+    setFormData({
+      title: '',
+      description: '',
+      category: 'Workshop',
+      date: '',
+      startTime: '',
+      endTime: '',
+      venue: '',
+      capacity: '',
+    })
   }
 
   const inputStyles =
@@ -115,6 +138,7 @@ function EventForm() {
                 value={formData.date}
                 onChange={handleChange}
                 className={inputStyles}
+                min={new Date().toISOString().split('T')[0]}
                 required
               />
             </div>
