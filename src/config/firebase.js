@@ -1,20 +1,17 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyC7MnUcScuoiwTf4Xo0tUkuG7UQ9gnO7qc",
-  authDomain: "event-rsvp-manager-e25d0.firebaseapp.com",
-  projectId: "event-rsvp-manager-e25d0",
-  storageBucket: "event-rsvp-manager-e25d0.firebasestorage.app",
-  messagingSenderId: "924715748920",
-  appId: "1:924715748920:web:d0d3d14e14db6fcc16e0cd",
-  measurementId: "G-FPP0XSPPY7"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
+export default app;
