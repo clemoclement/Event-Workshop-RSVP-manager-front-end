@@ -22,10 +22,7 @@ function statusText(event) {
   return relativeLabel(event.date);
 }
 
-// One event. Member 4's RSVP button goes in as a child:
-//   <EventCard event={event}><RSVPButton eventId={event.id} /></EventCard>
-// Backend fields used: id, title, date (YYYY-MM-DD), venue, description.
-// Optional: time, category, spotsLeft, attending.
+
 export default function EventCard({ event, children }) {
   const date = parseEventDate(event.date);
   const valid = isValidDate(date);

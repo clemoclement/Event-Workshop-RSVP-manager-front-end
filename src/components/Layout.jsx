@@ -1,10 +1,8 @@
 import { Outlet } from "react-router-dom";
 import Footer from "./Footer.jsx";
 import Navbar from "./Navbar.jsx";
+ 
 
-// The frame around every page: navbar on top, the page in the middle, footer
-// at the bottom. Use it as the PARENT route in main.jsx:
-//   <Route element={<Layout />}> ...all pages... </Route>
 const glow = {
   backgroundColor: "#faf7f5",
   backgroundImage:
