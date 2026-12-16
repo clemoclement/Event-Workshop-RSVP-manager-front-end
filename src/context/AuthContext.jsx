@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "../config/firebase";
+import { auth } from "../firebase";
+import { onAuthStateChanged } from "firebase/auth";
 
 const AuthContext = createContext();
+export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -10,29 +11,33 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        const token = await firebaseUser.getIdToken();
+        localStorage.setItem("token", token);
         setUser(firebaseUser);
-        setRole(localStorage.getItem("role"));
+        try {
+          const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/check-role/${firebaseUser.email}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const data = await res.json();
+          setRole(data.role || "attendee");
+        } catch {
+          setRole("attendee");
+        }
       } else {
+        localStorage.removeItem("token");
         setUser(null);
         setRole(null);
       }
       setLoading(false);
     });
-    return unsubscribe;
+    return unsub;
   }, []);
 
-  const logout = async () => {
-    await signOut(auth);
-    localStorage.removeItem("role");
-  };
-
   return (
-    <AuthContext.Provider value={{ user, role, loading, logout }}>
-      {!loading && children}
+    <AuthContext.Provider value={{ user, role, loading }}>
+      {children}
     </AuthContext.Provider>
   );
 }
-
-export const useAuth = () => useContext(AuthContext);
