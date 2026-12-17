@@ -1,0 +1,10 @@
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/useAuth.js";
+
+export default function ProtectedRoute({ children, requiredRole }) {
+  const { user, role, loading } = useAuth();
+  if (loading) return <p>Loading...</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (requiredRole && role !== requiredRole) return <Navigate to="/dashboard" replace />;
+  return children;
+}

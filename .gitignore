@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+.pytest_cache
 node_modules
 dist
 dist-ssr
@@ -22,3 +23,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+=======
+.venv/
+.vscode/
+__pycache__/
+serviceAccountKey.json
+my-react-app/main.py
+my-react-app/my-react-app/
+>>>>>>> bffa78d (Added gitignore to protect secret key and venv)
+.env
+.env
+node_modules/
+dist/
