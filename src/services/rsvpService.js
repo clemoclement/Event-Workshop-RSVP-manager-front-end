@@ -1,10 +1,7 @@
-const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
-
-// TEMPORARY: replace with the token from Member 1's AuthContext.
-// To test, run in the browser console: localStorage.setItem("token", "user-1")
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 
 export function getToken() {
-  return localStorage.getItem("token") || localStorage.getItem("firebaseToken");
+  return localStorage.getItem("token");
 }
 
 async function request(path, options = {}) {
@@ -12,52 +9,61 @@ async function request(path, options = {}) {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getToken()}`,
+      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
     },
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    // FastAPI 422 errors come back as a list of field problems
     const message = Array.isArray(data.detail)
       ? data.detail.map((d) => `${d.loc.at(-1)}: ${d.msg}`).join(", ")
-      : typeof data.detail === "string"
-      ? data.detail
-      : "Something went wrong";
+      : typeof data.detail === "string" ? data.detail : "Something went wrong";
     throw new Error(message);
   }
   return data;
 }
 
-// event = { id, title, date (ISO string), venue }
+// Backend: POST /events/{event_id}/rsvps  { status: "Going" | "Interested", event_date }
 export function saveRsvp(event, status) {
-  return request("/api/rsvp", {
+  return request(`/events/${event.id}/rsvps`, {
     method: "POST",
-    body: JSON.stringify({
-      event_id: String(event.id),
-      status,
-      event_title: event.title,
-      event_date: event.date,
-      event_venue: event.venue,
-    }),
+    body: JSON.stringify({ status, event_date: event.date }),
+  });
+}
+
+export function updateRsvp(eventId, status, event_date) {
+  return request(`/events/${eventId}/rsvps/me`, {
+    method: "PUT",
+    body: JSON.stringify({ status, event_date }),
   });
 }
 
 export function cancelRsvp(eventId) {
-  return request(`/api/rsvp/${eventId}`, { method: "DELETE" });
+  return request(`/events/${eventId}/rsvps/me`, { method: "DELETE" });
 }
 
 export function getRsvpStatus(eventId) {
-  return request(`/api/rsvp/${eventId}`);
-}
-
-export function getMyRsvps() {
-  return request("/api/my-rsvps");
-}
-
-export function getRsvpSummary() {
-  return request("/api/my-rsvps/summary");
+  // Attendee gets only their own RSVP from this endpoint
+  return request(`/events/${eventId}/rsvps`);
 }
 
 export function getEventCounts(eventId) {
-  return request(`/api/events/${eventId}/counts`);
+  return request(`/events/${eventId}/rsvps/summary`);
+}
+
+// Aliases - keep old names so components don't break
+export function getRsvpSummary(eventId) {
+  return getEventCounts(eventId);
+}
+
+export async function getMyRsvps() {
+  // No single /my-rsvps endpoint on backend - build from events list
+  const events = await request("/events/");
+  const mine = [];
+  for (const ev of events) {
+    try {
+      const rsvps = await request(`/events/${ev.id}/rsvps`);
+      if (Array.isArray(rsvps) && rsvps.length) mine.push({ event: ev, rsvps });
+    } catch {}
+  }
+  return mine;
 }

@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem("token", token);
         setUser(firebaseUser);
         try {
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/check-role`, {
+          const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           const data = await res.json();

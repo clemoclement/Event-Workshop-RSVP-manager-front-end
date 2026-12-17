@@ -32,3 +32,6 @@ my-react-app/main.py
 my-react-app/my-react-app/
 >>>>>>> bffa78d (Added gitignore to protect secret key and venv)
 .env
+.env
+node_modules/
+dist/

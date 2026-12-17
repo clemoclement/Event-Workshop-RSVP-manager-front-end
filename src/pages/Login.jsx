@@ -3,7 +3,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { useNavigate, Link } from "react-router-dom";
 import { auth } from "../firebase";
 
-const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const BACKEND_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -21,7 +21,7 @@ export default function Login() {
 
       // FRONTEND -> PYTHON BACKEND: ask "what is this user's role?"
       const token = await credential.user.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/auth/check-role`, {
+      const res = await fetch(`${BACKEND_URL}/auth/me`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
