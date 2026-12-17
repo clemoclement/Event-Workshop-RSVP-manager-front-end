@@ -1,4 +1,5 @@
 import { useState } from "react";
+import RSVPButton from "../components/RSVPButton.jsx";
 import { Link } from "react-router-dom";
 import EventCard from "../components/EventCard.jsx";
 import Loading from "../components/Loading.jsx";
@@ -121,8 +122,9 @@ export default function Home() {
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((event) => (
               <li key={event.id} className="flex">
-                {}
-                <EventCard event={event} />
+                <EventCard event={event}>
+                  <RSVPButton event={event} />
+                </EventCard>
               </li>
             ))}
           </ul>
