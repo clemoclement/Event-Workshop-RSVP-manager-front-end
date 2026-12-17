@@ -1,13 +1,9 @@
-<<<<<<< HEAD
-import { useAuth } from "../context/useAuth.js";
-=======
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth.js";
 import EventCard from "../components/EventCard.jsx";
 import PayButton from "../components/PayButton.jsx";
 
 const API = "http://127.0.0.1:8000";
->>>>>>> 2c128e9 (add AttendeeDashboard.jsx add PayButton.jsx)
 
 export default function AttendeeDashboard() {
   const { logout } = useAuth();
