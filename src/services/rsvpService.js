@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 // TEMPORARY: replace with the token from Member 1's AuthContext.
 // To test, run in the browser console: localStorage.setItem("token", "user-1")
