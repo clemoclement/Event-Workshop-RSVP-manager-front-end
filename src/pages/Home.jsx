@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import EventCard from "../components/EventCard.jsx";
 import Loading from "../components/Loading.jsx";
 import StateMessage from "../components/StateMessage.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth.js";
 import useEvents from "../hooks/useEvents.js";
 import { isValidDate, parseEventDate } from "../utils/date.js";
 

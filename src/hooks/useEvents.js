@@ -28,8 +28,6 @@ export default function useEvents({ upcomingOnly = true } = {}) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     getEvents()
       .then((data) => {
@@ -47,7 +45,11 @@ export default function useEvents({ upcomingOnly = true } = {}) {
     };
   }, [attempt, upcomingOnly]);
 
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setAttempt((n) => n + 1);
+  }, []);
 
   return { events, loading, error, retry };
 }

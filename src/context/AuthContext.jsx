@@ -1,9 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { auth } from "../firebase";
 import { onAuthStateChanged } from "firebase/auth";
-
-const AuthContext = createContext();
-export const useAuth = () => useContext(AuthContext);
+import { AuthContext } from "./authContext.js";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -17,7 +15,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem("token", token);
         setUser(firebaseUser);
         try {
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/check-role/${firebaseUser.email}`, {
+          const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/check-role`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           const data = await res.json();

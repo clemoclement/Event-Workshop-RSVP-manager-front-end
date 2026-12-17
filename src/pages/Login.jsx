@@ -16,11 +16,14 @@ export default function Login() {
     setError("");
     try {
       // FRONTEND -> FIREBASE BACKEND: check email + password
-      await signInWithEmailAndPassword(auth, email, password);
+      const credential = await signInWithEmailAndPassword(auth, email, password);
       console.log("firebase login ok", email);
 
       // FRONTEND -> PYTHON BACKEND: ask "what is this user's role?"
-      const res = await fetch(`${BACKEND_URL}/auth/check-role/${email}`);
+      const token = await credential.user.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/auth/check-role`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await res.json();
       console.log("backend role", data);
 

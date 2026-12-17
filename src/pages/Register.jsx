@@ -18,13 +18,16 @@ export default function Register() {
     setError("");
     try {
     
-      await createUserWithEmailAndPassword(auth, email, password);
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
       console.log("firebase created", email);
 
-    
+      const token = await credential.user.getIdToken();
       const res = await fetch(`${BACKEND_URL}/auth/save-role`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ email, role, name }),
       });
 

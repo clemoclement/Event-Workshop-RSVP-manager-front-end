@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import RSVPButton from "../components/RSVPButton";
 import { getMyRsvps, getRsvpSummary } from "../services/rsvpService";
 
@@ -54,7 +54,8 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
+  async function refresh() {
+    setLoading(true);
     try {
       const [summaryData, list] = await Promise.all([getRsvpSummary(), getMyRsvps()]);
       setSummary(summaryData);
@@ -62,13 +63,32 @@ function Dashboard() {
       setError("");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  }, []);
+  }
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+
+    Promise.all([getRsvpSummary(), getMyRsvps()])
+      .then(([summaryData, list]) => {
+        if (cancelled) return;
+        setSummary(summaryData);
+        setRsvps(list);
+        setError("");
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (loading) return <p className="p-6 text-neutral-500">Loading...</p>;
   if (error)
@@ -141,7 +161,7 @@ function Dashboard() {
                 {formatDay(rsvp.event_date)}
                 {rsvp.event_venue ? ` · ${rsvp.event_venue}` : ""}
               </p>
-              <RSVPButton event={toEvent(rsvp)} onChange={load} />
+              <RSVPButton event={toEvent(rsvp)} onChange={refresh} />
             </li>
           ))}
         </ul>

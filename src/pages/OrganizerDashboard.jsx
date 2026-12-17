@@ -1,4 +1,4 @@
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth.js";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 export default function OrganizerDashboard() {
