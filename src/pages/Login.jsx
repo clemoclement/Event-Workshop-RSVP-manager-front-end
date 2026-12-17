@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useNavigate, Link } from "react-router-dom";
-import { auth } from "../config/firebase";
+import { auth } from "../firebase";
 
 const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
