@@ -22,6 +22,7 @@ describe("Event service", () => {
   function mockResponse(data, ok = true) {
     global.fetch.mockResolvedValue({
       ok,
+      status: 200,
       json: vi.fn().mockResolvedValue(data),
     });
   }
@@ -34,7 +35,7 @@ describe("Event service", () => {
 
     expect(result).toEqual(events);
     expect(fetch).toHaveBeenCalledWith(
-      "http://127.0.0.1:8001/events/",
+      "http://127.0.0.1:8000/events/",
       expect.objectContaining({ headers: expect.any(Object) })
     );
   });
@@ -47,7 +48,7 @@ describe("Event service", () => {
 
     expect(result).toEqual(event);
     expect(fetch).toHaveBeenCalledWith(
-      "http://127.0.0.1:8001/events/10",
+      "http://127.0.0.1:8000/events/10",
       expect.any(Object)
     );
   });
@@ -59,7 +60,7 @@ describe("Event service", () => {
     await createEvent(payload);
 
     expect(fetch).toHaveBeenCalledWith(
-      "http://127.0.0.1:8001/events/",
+      "http://127.0.0.1:8000/events/",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify(payload),
@@ -74,7 +75,7 @@ describe("Event service", () => {
     await updateEvent("1", payload);
 
     expect(fetch).toHaveBeenCalledWith(
-      "http://127.0.0.1:8001/events/1",
+      "http://127.0.0.1:8000/events/1",
       expect.objectContaining({
         method: "PUT",
         body: JSON.stringify(payload),
@@ -88,7 +89,7 @@ describe("Event service", () => {
     await deleteEvent("1");
 
     expect(fetch).toHaveBeenCalledWith(
-      "http://127.0.0.1:8001/events/1",
+      "http://127.0.0.1:8000/events/1",
       expect.objectContaining({ method: "DELETE" })
     );
   });
@@ -127,6 +128,7 @@ describe("Event service", () => {
   it("handles an invalid JSON response", async () => {
     fetch.mockResolvedValue({
       ok: true,
+      status: 200,
       json: vi.fn().mockRejectedValue(new Error("Invalid JSON")),
     });
 

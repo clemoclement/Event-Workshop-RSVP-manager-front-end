@@ -1,23 +1,32 @@
+
+import Dashboard from "./Dashboard.jsx";
 import { useAuth } from "../context/useAuth.js";
 
 export default function AttendeeDashboard() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6">
-      <div className="mx-auto max-w-4xl rounded-lg bg-white p-8 shadow-lg">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold text-slate-900">Attendee Dashboard</h1>
+    <main className="min-h-screen bg-slate-100">
+      <header className="border-b border-slate-200 bg-white px-6 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-slate-500">Welcome back</p>
+            <p className="font-semibold text-slate-900">
+              {user?.displayName || user?.email || "Attendee"}
+            </p>
+          </div>
+
           <button
             type="button"
             onClick={logout}
-            className="rounded-md border border-slate-300 px-4 py-2 font-semibold text-slate-700"
+            className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
           >
             Log out
           </button>
         </div>
-        <p className="mt-4 text-slate-600">Browse workshops and manage your upcoming RSVPs.</p>
-      </div>
+      </header>
+
+      <Dashboard />
     </main>
   );
 }
