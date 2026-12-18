@@ -1,69 +1,83 @@
-const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
+
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 export function getToken() {
   return localStorage.getItem("token");
 }
 
 async function request(path, options = {}) {
+  const token = getToken();
+
   const res = await fetch(`${API}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
     },
   });
+
+  if (res.status === 204) return null;
+
   const data = await res.json().catch(() => ({}));
+
   if (!res.ok) {
     const message = Array.isArray(data.detail)
       ? data.detail.map((d) => `${d.loc.at(-1)}: ${d.msg}`).join(", ")
-      : typeof data.detail === "string" ? data.detail : "Something went wrong";
+      : typeof data.detail === "string"
+        ? data.detail
+        : "Something went wrong";
+
     throw new Error(message);
   }
+
   return data;
 }
 
-// Backend: POST /events/{event_id}/rsvps  { status: "Going" | "Interested", event_date }
+// Create a new RSVP.
 export function saveRsvp(event, status) {
   return request(`/events/${event.id}/rsvps`, {
     method: "POST",
-    body: JSON.stringify({ status, event_date: event.date }),
+    body: JSON.stringify({ status }),
   });
 }
 
-export function updateRsvp(eventId, status, event_date) {
+// Update an existing RSVP.
+export function updateRsvp(eventId, status) {
   return request(`/events/${eventId}/rsvps/me`, {
     method: "PUT",
-    body: JSON.stringify({ status, event_date }),
+    body: JSON.stringify({ status }),
   });
 }
 
+// Cancel an RSVP.
 export function cancelRsvp(eventId) {
-  return request(`/events/${eventId}/rsvps/me`, { method: "DELETE" });
+  return request(`/events/${eventId}/rsvps/me`, {
+    method: "DELETE",
+  });
 }
 
+// Get the logged-in attendee's RSVP for one event.
 export function getRsvpStatus(eventId) {
-  // Attendee gets only their own RSVP from this endpoint
-  return request(`/events/${eventId}/rsvps`);
+  return request(`/events/${eventId}/rsvps/me`);
 }
 
+// Get attendance counts for an event.
 export function getEventCounts(eventId) {
   return request(`/events/${eventId}/rsvps/summary`);
 }
 
-// Aliases - keep old names so components don't break
-export function getRsvpSummary(eventId) {
-  return getEventCounts(eventId);
+// Get the logged-in attendee's RSVP summary.
+export function getRsvpSummary() {
+  return request("/api/my-rsvps/summary");
 }
 
-export async function getMyRsvps() {
-  // No single /my-rsvps endpoint on backend - build from events list
-  const events = await request("/events/");
-  const mine = [];
-  for (const ev of events) {
-    try {
-      const rsvps = await request(`/events/${ev.id}/rsvps`);
-      if (Array.isArray(rsvps) && rsvps.length) mine.push({ event: ev, rsvps });
-    } catch {}
-  }
-  return mine;
+// Get all RSVPs belonging to the logged-in attendee.
+export function getMyRsvps() {
+  return request("/api/my-rsvps");
+}
+
+// Get all attendees registered for an organizer's event.
+export function getEventAttendees(eventId) {
+  return request(`/api/events/${eventId}/rsvps`);
 }
